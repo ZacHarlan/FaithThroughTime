@@ -11,7 +11,8 @@ archive="$DEST_DIR/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
 url="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
 
 curl -fsSL "$url" -o "$archive"
-echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum -c -
+# sha256sum -c writes "filename: OK" to stdout; keep stdout reserved for the binary path.
+echo "${GITLEAKS_SHA256}  ${archive}" | sha256sum -c - >&2
 tar -xzf "$archive" -C "$DEST_DIR" gitleaks
 rm -f "$archive"
 "$DEST_DIR/gitleaks" version | grep -F "$GITLEAKS_VERSION" >&2

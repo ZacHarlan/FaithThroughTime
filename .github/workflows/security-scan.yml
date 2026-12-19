@@ -43,8 +43,9 @@ jobs:
       - name: Install Gitleaks
         id: install
         run: |
-          bin="$(bash scripts/security/install-gitleaks.sh "$RUNNER_TEMP/gitleaks")"
-          echo "path=$bin" >> "$GITHUB_OUTPUT"
+          bash scripts/security/install-gitleaks.sh "$RUNNER_TEMP/gitleaks"
+          test -x "$RUNNER_TEMP/gitleaks/gitleaks"
+          echo "path=$RUNNER_TEMP/gitleaks/gitleaks" >> "$GITHUB_OUTPUT"
 
       - name: Scan commits
         id: scan
@@ -107,8 +108,9 @@ jobs:
       - name: Install OSV-Scanner
         id: install
         run: |
-          bin="$(bash scripts/security/install-osv-scanner.sh "$RUNNER_TEMP/osv-scanner")"
-          echo "path=$bin" >> "$GITHUB_OUTPUT"
+          bash scripts/security/install-osv-scanner.sh "$RUNNER_TEMP/osv-scanner"
+          test -x "$RUNNER_TEMP/osv-scanner/osv-scanner"
+          echo "path=$RUNNER_TEMP/osv-scanner/osv-scanner" >> "$GITHUB_OUTPUT"
 
       - name: Scan dependencies
         id: scan

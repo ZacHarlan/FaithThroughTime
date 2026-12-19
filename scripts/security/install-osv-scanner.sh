@@ -11,7 +11,8 @@ binary="$DEST_DIR/osv-scanner"
 url="https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}/osv-scanner_linux_amd64"
 
 curl -fsSL "$url" -o "$binary"
-echo "${OSV_SHA256}  ${binary}" | sha256sum -c -
+# sha256sum -c writes "filename: OK" to stdout; keep stdout reserved for the binary path.
+echo "${OSV_SHA256}  ${binary}" | sha256sum -c - >&2
 chmod +x "$binary"
 "$binary" --version | grep -F "$OSV_VERSION" >&2
 echo "$binary"
