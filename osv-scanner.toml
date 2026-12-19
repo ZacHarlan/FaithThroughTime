@@ -1,0 +1,13 @@
+# OSV-Scanner configuration for Faith Through Time.
+#
+# Add a dated, reasoned ignore only after review. Example:
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# effectiveUntil = 2027-03-31
+# reason = "Not reachable: the affected API is unused; upgrade tracked in issue N."
+#
+# `effectiveUntil` is a calendar date (YYYY-MM-DD). After that date the ignore
+# expires and the finding fails the scan again.
+
+# No ignores at present.

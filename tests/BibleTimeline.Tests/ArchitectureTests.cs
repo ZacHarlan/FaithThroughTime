@@ -367,7 +367,9 @@ public class ArchitectureTests
     [InlineData("discoveries.json")]
     public void AuthoredContent_ParsesAsJson(string file)
     {
-        var path = Path.Combine(WebRoot, "wwwroot", "data", file);
+        var safeName = Path.GetFileName(file);
+        Assert.Equal(file, safeName);
+        var path = Path.Combine(WebRoot, "wwwroot", "data", safeName);
         Assert.True(File.Exists(path), $"wwwroot/data/{file} not found");
         using var doc = JsonDocument.Parse(File.ReadAllText(path));
         Assert.True(doc.RootElement.ValueKind is JsonValueKind.Object or JsonValueKind.Array);

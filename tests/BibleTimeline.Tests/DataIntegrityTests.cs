@@ -57,10 +57,18 @@ public sealed class DataIntegrityTests : IDisposable
 
     // ── helpers ──────────────────────────────────────────────────────
 
-    private List<object?[]> Query(string sql)
+    private List<object?[]> Query(string sql, params (string Name, object? Value)[] args)
     {
         using var cmd = _conn.CreateCommand();
-        cmd.CommandText = sql;
+        // Call sites pass constant SQL; values are bound as parameters.
+        cmd.CommandText = sql; // nosemgrep: csharp.lang.security.sqli.csharp-sqli.csharp-sqli
+        foreach (var (name, value) in args)
+        {
+            var parameter = cmd.CreateParameter();
+            parameter.ParameterName = name;
+            parameter.Value = value ?? DBNull.Value;
+            cmd.Parameters.Add(parameter);
+        }
         using var r = cmd.ExecuteReader();
         var rows = new List<object?[]>();
         while (r.Read())
@@ -79,11 +87,13 @@ public sealed class DataIntegrityTests : IDisposable
 
     private static string Fmt(IEnumerable<string> items) => string.Join("\n  ", items);
 
-    private int PersonId(string name) => Convert.ToInt32(Query($"SELECT id FROM people WHERE name = '{name.Replace("'", "''")}'").Single()[0]);
+    private int PersonId(string name) => Convert.ToInt32(Query("SELECT id FROM people WHERE name = $name", ("$name", name)).Single()[0]);
 
     private void AssertYear(string eventName, string column, int expected)
     {
-        var rows = Query($"SELECT {column} FROM events WHERE name = '{eventName.Replace("'", "''")}'");
+        if (column is not "start_year")
+            throw new ArgumentOutOfRangeException(nameof(column), column, "Only start_year is queried by this helper.");
+        var rows = Query("SELECT start_year FROM events WHERE name = $name", ("$name", eventName));
         Assert.True(rows.Count == 1, $"Expected exactly one event named '{eventName}', found {rows.Count}.");
         Assert.Equal(expected, Int(rows[0][0]));
     }
@@ -121,7 +131,7 @@ public sealed class DataIntegrityTests : IDisposable
             "SELECT 'biblical_books', id, name FROM biblical_books WHERE approx_writing_year = 0 OR period_covered_start = 0 OR period_covered_end = 0",
             "SELECT 'journey_stops', id, label FROM journey_stops WHERE year = 0",
         };
-        var bad = checks.SelectMany(Query).Select(r => $"{r[0]} {r[1]} {r[2]}").ToList();
+        var bad = checks.SelectMany(sql => Query(sql)).Select(r => $"{r[0]} {r[1]} {r[2]}").ToList();
         Assert.True(bad.Count == 0, $"There is no year 0 (1 BC is -1, AD 1 is 1). Rows with year = 0:\n  {Fmt(bad)}");
     }
 
@@ -251,13 +261,13 @@ public sealed class DataIntegrityTests : IDisposable
         foreach (var name in new[] { "James, brother of Jesus", "Joses, brother of Jesus", "Simon, brother of Jesus", "Jude, brother of Jesus" })
         {
             var id = PersonId(name);
-            var parents = Query($"SELECT father_id, mother_id FROM people WHERE id = {id}").Single();
+            var parents = Query("SELECT father_id, mother_id FROM people WHERE id = $id", ("$id", id)).Single();
             Assert.True(parents[0] == null && parents[1] == null, $"{name} must not have father_id/mother_id");
-            var link = Query($"""
+            var link = Query("""
                 SELECT COUNT(*) FROM person_relationships
                 WHERE relationship_type = 'sibling'
-                  AND ((person_id_1 = {jesus} AND person_id_2 = {id}) OR (person_id_1 = {id} AND person_id_2 = {jesus}))
-                """);
+                  AND ((person_id_1 = $jesus AND person_id_2 = $id) OR (person_id_1 = $id AND person_id_2 = $jesus))
+                """, ("$jesus", jesus), ("$id", id));
             Assert.Equal(1, Convert.ToInt32(link[0][0]));
         }
     }

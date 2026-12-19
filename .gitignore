@@ -32,3 +32,6 @@ playwright/.cache/
 
 # Python
 __pycache__/
+
+# Local security-scan output (raw reports must never be committed)
+.security-out/

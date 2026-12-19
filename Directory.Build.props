@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- NuGet lock files give OSV-Scanner a resolved dependency graph, including transitive packages. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>
