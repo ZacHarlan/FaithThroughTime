@@ -1,0 +1,8 @@
+# Gitleaks configuration for Faith Through Time.
+# CI reads this file from the base revision when it is present, so a pull
+# request cannot weaken secret scanning by editing the working tree copy.
+
+title = "Faith Through Time"
+
+[extend]
+useDefault = true

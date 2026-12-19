@@ -68,6 +68,16 @@ python3 test-static.py    # validate it
 
 `dotnet run --project src/BibleTimeline.Web -- --export-dataset <path>` writes the dataset JSON without starting the server.
 
+## Security scanning
+
+Pull requests, pushes to `main`, and manual runs execute [`.github/workflows/security-scan.yml`](.github/workflows/security-scan.yml):
+
+- **Gitleaks** scans the commits added by the pull request or push, including merge commits, and publishes only rule, file, line, and commit.
+- **OSV-Scanner** reads the NuGet `packages.lock.json` files (and any other manifests it finds). Dated ignores belong in `osv-scanner.toml`.
+- **Semgrep** runs the free CLI against the application source. Generated `docs/` output is excluded.
+
+GitHub Pages continues to publish from `main:/docs`.
+
 ## More
 
 See [AGENTS.md](AGENTS.md) for the file map, rules and data conventions, and [ARCHITECTURE.md](ARCHITECTURE.md) for the design.

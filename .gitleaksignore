@@ -1,0 +1,3 @@
+# Fingerprints of secrets already removed from the tree.
+# Add a fingerprint only after the credential has been revoked or rotated.
+# Format: commit:file:rule:line

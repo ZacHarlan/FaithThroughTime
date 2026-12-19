@@ -1,0 +1,12 @@
+# Generated GitHub Pages output (copied from wwwroot by build-static.py).
+docs/
+
+# Vendored third-party browser libraries.
+src/BibleTimeline.Web/wwwroot/vendor/
+
+# Bible text and study data, not application code.
+src/BibleTimeline.Web/wwwroot/bibles/
+
+# Build outputs
+**/bin/
+**/obj/
